@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Women's Outfit Generator</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --cream: #f8f2e9;
+            --paper: #fffdf9;
+            --burgundy: #542033;
+            --burgundy-light: #74384c;
+            --gold: #c6a15b;
+            --gold-deep: #89682f;
+            --ink: #352a2d;
+            --muted: #74686c;
+            --line: #e4d7c6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background:
+                radial-gradient(circle at 8% 2%, rgba(198, 161, 91, 0.13), transparent 28rem),
+                var(--cream);
+            color: var(--ink);
+            font-family: Georgia, "Times New Roman", serif;
+            line-height: 1.55;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .site-header {
+            padding: 1rem clamp(1rem, 5vw, 4rem);
+            border-bottom: 4px solid var(--gold);
+            background: var(--burgundy);
+            color: white;
+        }
+
+        .site-header a {
+            color: #fff8eb;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 0.2em;
+        }
+
+        .site-header a:hover {
+            color: #f0d99f;
+        }
+
+        main {
+            width: min(1050px, calc(100% - 2rem));
+            margin: 0 auto;
+            padding: clamp(2rem, 7vw, 5rem) 0;
+        }
+
+        .intro {
+            max-width: 720px;
+            margin-bottom: 2rem;
+        }
+
+        .eyebrow {
+            margin: 0 0 0.5rem;
+            color: var(--gold-deep);
+            font: 700 0.8rem/1.2 Arial, sans-serif;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        h1,
+        h2,
+        h3,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            margin-bottom: 0.75rem;
+            color: var(--burgundy);
+            font-size: clamp(2.4rem, 7vw, 4.5rem);
+            letter-spacing: -0.035em;
+            line-height: 1;
+        }
+
+        h2 {
+            color: var(--burgundy);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(250px, 0.8fr) minmax(0, 1.2fr);
+            gap: 1.25rem;
+            align-items: start;
+        }
+
+        .panel,
+        .result-card {
+            border: 1px solid var(--line);
+            border-radius: 1rem;
+            background: var(--paper);
+            box-shadow: 0 12px 30px rgba(65, 24, 44, 0.09);
+        }
+
+        .panel {
+            padding: clamp(1.25rem, 3vw, 2rem);
+        }
+
+        .field {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.35rem;
+            color: var(--burgundy);
+            font-weight: 700;
+        }
+
+        select {
+            width: 100%;
+            min-height: 2.9rem;
+            padding: 0.65rem 0.75rem;
+            border: 1px solid #cdbb9e;
+            border-radius: 0.5rem;
+            background: white;
+            color: var(--ink);
+            font: inherit;
+        }
+
+        button {
+            min-height: 2.75rem;
+            padding: 0.65rem 1rem;
+            border: 2px solid var(--burgundy);
+            border-radius: 0.5rem;
+            background: var(--burgundy);
+            color: white;
+            cursor: pointer;
+            font: 700 1rem/1.2 Arial, sans-serif;
+        }
+
+        button:hover:not(:disabled) {
+            background: var(--burgundy-light);
+        }
+
+        button:focus-visible,
+        select:focus-visible,
+        a:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 3px;
+        }
+
+        button:disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        .generate-button {
+            width: 100%;
+            margin-top: 0.25rem;
+        }
+
+        .result-card {
+            overflow: hidden;
+        }
+
+        .result-copy {
+            padding: clamp(1.25rem, 4vw, 2rem);
+        }
+
+        .result-copy h2 {
+            margin-bottom: 0.5rem;
+            font-size: clamp(1.6rem, 4vw, 2.3rem);
+        }
+
+        .look-description {
+            color: var(--muted);
+        }
+
+        .outfit-details {
+            display: grid;
+            gap: 0.55rem;
+            margin: 1.25rem 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .outfit-details li {
+            padding: 0.7rem 0.85rem;
+            border-left: 3px solid var(--gold);
+            border-radius: 0.35rem;
+            background: #fffaf1;
+        }
+
+        .outfit-details strong {
+            color: var(--burgundy);
+        }
+
+        .save-button {
+            background: transparent;
+            color: var(--burgundy);
+        }
+
+        .save-button:hover:not(:disabled) {
+            color: white;
+        }
+
+        .saved-panel {
+            margin-top: 1.25rem;
+        }
+
+        .saved-list {
+            display: grid;
+            gap: 0.75rem;
+            padding: 0;
+            list-style: none;
+        }
+
+        .saved-list li {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            align-items: center;
+            padding: 0.8rem;
+            border: 1px solid var(--line);
+            border-radius: 0.6rem;
+            background: white;
+        }
+
+        .saved-list button {
+            min-height: 2rem;
+            padding: 0.35rem 0.6rem;
+            border-color: var(--burgundy);
+            background: white;
+            color: var(--burgundy);
+            font-size: 0.85rem;
+        }
+
+        .saved-list button:hover {
+            background: var(--burgundy);
+            color: white;
+        }
+
+        .empty-message {
+            color: var(--muted);
+        }
+
+        footer {
+            padding: 1.5rem 1rem;
+            border-top: 4px solid var(--gold);
+            background: var(--burgundy);
+            color: white;
+            text-align: center;
+        }
+
+        @media (max-width: 720px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <a href="scratch.html">← Back to the Ever After page</a>
+    </header>
+
+    <main>
+        <section class="intro" aria-labelledby="page-title">
+            <p class="eyebrow">Mix, match, and make it yours</p>
+            <h1 id="page-title">Women's Outfit Generator</h1>
+            <p>Get outfit ideas for everyday plans and special occasions. Choose an occasion, style, and color palette—or let the generator surprise you.</p>
+        </section>
+
+        <div class="layout">
+            <form class="panel" id="outfit-form">
+                <h2>Set the scene</h2>
+                <div class="field">
+                    <label for="occasion">What are you dressing for?</label>
+                    <select id="occasion" name="occasion">
+                        <option value="everyday">Everyday</option>
+                        <option value="work">Work or class</option>
+                        <option value="brunch">Brunch with friends</option>
+                        <option value="date">Date night</option>
+                        <option value="formal">A formal event</option>
+                        <option value="outdoors">A day outdoors</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="mood">Choose a style direction</label>
+                    <select id="mood" name="mood">
+                        <option value="surprise">Surprise me</option>
+                        <option value="classic">Classic</option>
+                        <option value="relaxed">Relaxed</option>
+                        <option value="bold">Bold</option>
+                        <option value="polished">Polished</option>
+                        <option value="romantic">Romantic</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="palette">Choose a color palette</label>
+                    <select id="palette" name="palette">
+                        <option value="surprise">Surprise me</option>
+                        <option value="neutral">Warm neutrals</option>
+                        <option value="earth">Earth tones</option>
+                        <option value="rose">Soft rose</option>
+                        <option value="jewel">Jewel tones</option>
+                        <option value="blue">Cool blues</option>
+                        <option value="mono">Black and white</option>
+                    </select>
+                </div>
+                <button class="generate-button" type="submit">Generate my outfit</button>
+            </form>
+
+            <section aria-label="Generated outfit">
+                <article class="result-card" aria-live="polite" aria-atomic="true">
+                    <div class="result-copy">
+                        <p class="eyebrow" id="look-label">Your style idea</p>
+                        <h2 id="look-title">Your next outfit awaits</h2>
+                        <p class="look-description" id="look-description">Choose your details and generate an outfit to begin.</p>
+                        <ul class="outfit-details">
+                            <li><strong>Top or dress:</strong> <span id="look-top">—</span></li>
+                            <li><strong>Bottoms:</strong> <span id="look-bottom">—</span></li>
+                            <li><strong>Layer:</strong> <span id="look-layer">—</span></li>
+                            <li><strong>Shoes:</strong> <span id="look-shoes">—</span></li>
+                            <li><strong>Accessories:</strong> <span id="look-accessories">—</span></li>
+                        </ul>
+                        <button class="save-button" id="save-button" type="button" disabled>Save this look</button>
+                    </div>
+                </article>
+
+                <section class="panel saved-panel" aria-labelledby="saved-title">
+                    <h2 id="saved-title">Your saved looks</h2>
+                    <p class="empty-message" id="empty-message">Save outfit ideas here while you browse.</p>
+                    <ul class="saved-list" id="saved-list"></ul>
+                </section>
+            </section>
+        </div>
+    </main>
+
+    <footer>Good style starts with what makes you feel like yourself.</footer>
+
+    <script>
+        const palettes = {
+            neutral: { name: "Warm neutrals" },
+            earth: { name: "Earth tones" },
+            rose: { name: "Soft rose" },
+            jewel: { name: "Jewel tones" },
+            blue: { name: "Cool blues" },
+            mono: { name: "Black and white" }
+        };
+
+        const styles = {
+            classic: {
+                label: "Classic",
+                tops: ["a crisp button-down shirt", "a fine-knit crewneck sweater", "a simple silk blouse"],
+                bottoms: ["straight-leg trousers", "a midi A-line skirt", "dark-wash jeans"],
+                dresses: ["a belted midi dress", "a clean-lined wrap dress"],
+                layers: ["a tailored blazer", "a lightweight trench coat", "a cropped cardigan"],
+                accessories: ["a slim belt and small hoop earrings", "a structured tote and a simple watch", "a delicate necklace and a leather shoulder bag"]
+            },
+            relaxed: {
+                label: "Relaxed",
+                tops: ["a soft cotton tee", "a relaxed linen shirt", "a cozy knit top"],
+                bottoms: ["wide-leg jeans", "linen trousers", "a comfortable denim midi skirt"],
+                dresses: ["a relaxed shirt dress", "a soft cotton sundress"],
+                layers: ["a denim jacket", "an oversized cardigan", "a casual utility jacket"],
+                accessories: ["a canvas tote and a baseball cap", "a crossbody bag and layered bracelets", "a soft scarf and simple studs"]
+            },
+            bold: {
+                label: "Bold",
+                tops: ["a vivid satin blouse", "a graphic tee with a statement print", "a one-shoulder knit top"],
+                bottoms: ["wide-leg statement trousers", "a pleated mini skirt with tights", "dark straight-leg jeans"],
+                dresses: ["a color-blocked midi dress", "a sleek slip dress"],
+                layers: ["a cropped leather jacket", "an oversized blazer", "a sharp trench coat"],
+                accessories: ["sculptural earrings and a bright clutch", "a statement belt and stacked rings", "a patterned bag and bold sunglasses"]
+            },
+            polished: {
+                label: "Polished",
+                tops: ["a draped blouse", "a fitted ribbed knit top", "a sleeveless shell with a high neckline"],
+                bottoms: ["tailored ankle trousers", "a pencil midi skirt", "pleated wide-leg pants"],
+                dresses: ["a refined sheath dress", "a pleated midi dress"],
+                layers: ["a longline blazer", "a sleek cardigan", "a belted trench coat"],
+                accessories: ["a structured handbag and gold-tone hoops", "a slim watch and a pendant necklace", "a leather belt and understated studs"]
+            },
+            romantic: {
+                label: "Romantic",
+                tops: ["a blouse with soft gathered sleeves", "a floral wrap top", "a lace-trimmed camisole with a cardigan"],
+                bottoms: ["a flowing pleated skirt", "high-waisted wide-leg trousers", "a soft-toned midi skirt"],
+                dresses: ["a floral wrap dress", "a flowing tiered midi dress"],
+                layers: ["a cropped cardigan", "a light draped shawl", "a soft trench coat"],
+                accessories: ["a delicate pendant and small hoops", "a hair bow and a mini shoulder bag", "a floral scarf and a fine bracelet"]
+            }
+        };
+
+        const occasions = {
+            everyday: { label: "Everyday", note: "An easy combination that balances comfort with a pulled-together finish.", dressChance: 0.3 },
+            work: { label: "Work or class", note: "A polished, comfortable formula that works for a full day.", dressChance: 0.2 },
+            brunch: { label: "Brunch", note: "A relaxed look with a little extra detail for time with friends.", dressChance: 0.4 },
+            date: { label: "Date night", note: "A confident combination with one detail that makes it feel special.", dressChance: 0.55 },
+            formal: { label: "Formal event", note: "A refined outfit that feels ready for a celebration.", dressChance: 0.8 },
+            outdoors: { label: "A day outdoors", note: "Comfortable layers and practical shoes make this look ready to go.", dressChance: 0.05 }
+        };
+
+        const shoesByOccasion = {
+            everyday: ["clean sneakers", "loafers", "ballet flats", "low ankle boots"],
+            work: ["loafers", "block heels", "pointed flats", "sleek ankle boots"],
+            brunch: ["flat sandals", "ballet flats", "clean sneakers", "low block heels"],
+            date: ["heeled sandals", "pointed flats", "ankle boots", "classic pumps"],
+            formal: ["strappy heels", "dressy flats", "classic pumps", "polished heeled sandals"],
+            outdoors: ["comfortable walking sneakers", "flat ankle boots", "sporty trainers", "weather-ready shoes"]
+        };
+
+        const form = document.getElementById("outfit-form");
+        const saveButton = document.getElementById("save-button");
+        const savedList = document.getElementById("saved-list");
+        const emptyMessage = document.getElementById("empty-message");
+        let currentLook = null;
+
+        function pick(items) {
+            return items[Math.floor(Math.random() * items.length)];
+        }
+
+        function updateLook(look) {
+            const isDress = Math.random() < look.occasion.dressChance;
+            const topOrDress = isDress ? pick(look.style.dresses) : pick(look.style.tops);
+            const bottoms = isDress ? "Not needed — this is a one-piece look" : pick(look.style.bottoms);
+            const layer = pick(look.style.layers);
+            const shoes = pick(shoesByOccasion[look.occasion.key]);
+            const accessories = pick(look.style.accessories);
+
+            look.title = look.palette.name + " " + look.style.label + " outfit";
+            look.details = topOrDress + (isDress ? "" : " with " + bottoms) + ", " + layer + ", and " + shoes;
+            document.getElementById("look-label").textContent = look.style.label + " • " + look.occasion.label;
+            document.getElementById("look-title").textContent = look.title;
+            document.getElementById("look-description").textContent = look.occasion.note + " Color direction: " + look.palette.name + ".";
+            document.getElementById("look-top").textContent = topOrDress;
+            document.getElementById("look-bottom").textContent = bottoms;
+            document.getElementById("look-layer").textContent = layer;
+            document.getElementById("look-shoes").textContent = shoes;
+            document.getElementById("look-accessories").textContent = accessories;
+        }
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const styleValue = document.getElementById("mood").value;
+            const paletteValue = document.getElementById("palette").value;
+            const occasionKey = document.getElementById("occasion").value;
+            currentLook = {
+                style: styles[styleValue === "surprise" ? pick(Object.keys(styles)) : styleValue],
+                occasion: Object.assign({}, occasions[occasionKey], { key: occasionKey }),
+                palette: palettes[paletteValue === "surprise" ? pick(Object.keys(palettes)) : paletteValue]
+            };
+            updateLook(currentLook);
+            saveButton.disabled = false;
+            saveButton.textContent = "Save this look";
+        });
+
+        saveButton.addEventListener("click", function () {
+            if (!currentLook) return;
+
+            const item = document.createElement("li");
+            const description = document.createElement("span");
+            const removeButton = document.createElement("button");
+            description.textContent = currentLook.title + " — " + currentLook.occasion.label + ": " + currentLook.details;
+            removeButton.type = "button";
+            removeButton.textContent = "Remove";
+            removeButton.setAttribute("aria-label", "Remove " + description.textContent);
+            removeButton.addEventListener("click", function () {
+                item.remove();
+                emptyMessage.hidden = savedList.children.length > 0;
+            });
+            item.append(description, removeButton);
+            savedList.append(item);
+            emptyMessage.hidden = true;
+            saveButton.disabled = true;
+            saveButton.textContent = "Saved";
+        });
+    </script>
+</body>
+</html>
